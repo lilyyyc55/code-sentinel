@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { type Finding } from '../../server/types'
+import FindingCard from './components/FindingCard'
 import './App.css'
 
 function App() {
@@ -22,36 +23,36 @@ function App() {
 
   return (
     <>
+    <div className="container">
     <section className="code-section">
-      <button onClick={() => setCode('')}>Clear</button>
+      <h2>Code Sentinel</h2>
       <textarea
         value={code}
         onChange={(e) => setCode(e.target.value)}
         placeholder="Enter your code here..."
 
       />
-      <button onClick={analyzeCodeHandler}>Analyze</button>
+      <div className="button-section">
+        <button className="btn-clear" onClick={() => setCode('')}>Clear</button>
+        <button className="btn-analyze" onClick={analyzeCodeHandler}>Analyze</button>
+      </div>
     </section>
     <section className="findings-section">
+      <h2>Findings</h2>
       {loading ? (
         <p>Loading...</p>
       ) : (
         findings.map((finding, index) => (
-          <div key={index} className={`finding ${finding.severity}`}>
-            <h3>{finding.name}</h3>
-            <p>Category: {finding.owasp_category || 'N/A'}</p>
-            <p>Severity: {finding.severity}</p>
-            <p>Explanation: {finding.explanation}</p>
-            <p>Fix: {finding.fix}</p>
-          </div>
+          <FindingCard key={index} finding={finding} />
         ))
       )}
       {findings.length === 0 && !loading && <p>No findings yet. Enter code and click "Analyze".</p>}
     </section>
-      
+      </div>
     </>
   )
 }
+
 
 function analyzeCode(code: string): Promise<Finding[]> {
   return fetch('http://localhost:3000/analyze', {
